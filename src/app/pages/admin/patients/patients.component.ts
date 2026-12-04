@@ -115,12 +115,12 @@ export function agreementSummary(agreement: Agreement): string {
           </div>
           <div class="flex items-center min-h-11">
             <z-checkbox
-              zId="show-inactive"
-              [checked]="showInactive()"
-              (checkChange)="showInactive.set($event)"
+              zId="show-only-inactive"
+              [checked]="onlyInactive()"
+              (checkChange)="onlyInactive.set($event)"
               class="text-sm text-muted-foreground"
             >
-              Mostrar inativos
+              Mostrar somente inativos
             </z-checkbox>
           </div>
         </div>
@@ -274,7 +274,7 @@ export class PatientsComponent {
   private scrollFrame = 0;
 
   readonly search = signal('');
-  readonly showInactive = signal(false);
+  readonly onlyInactive = signal(false);
   readonly form = signal<FormState>(
     this.route?.snapshot?.queryParamMap?.get('novo') === '1' ? { mode: 'create' } : { mode: 'closed' },
   );
@@ -289,16 +289,16 @@ export class PatientsComponent {
 
   readonly visible = computed(() => {
     const query = this.search();
-    const includeInactive = this.showInactive();
+    const inactiveOnly = this.onlyInactive();
     return this.service
       .patients()
-      .filter(p => (includeInactive || p.active) && matchesSearch(p.name, query));
+      .filter(p => (inactiveOnly ? !p.active : p.active) && matchesSearch(p.name, query));
   });
 
   readonly emptyMessage = computed(() => {
     if (this.search().trim() !== '') return 'Nenhum paciente encontrado para essa busca.';
-    return this.showInactive()
-      ? 'Nenhum paciente cadastrado.'
+    return this.onlyInactive()
+      ? 'Nenhum paciente inativo.'
       : 'Nenhum paciente ativo. Use "Novo paciente" para cadastrar.';
   });
 
