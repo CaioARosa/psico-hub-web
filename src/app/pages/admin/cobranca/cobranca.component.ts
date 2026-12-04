@@ -67,7 +67,11 @@ import { MonthPickerComponent } from '../month-picker.component';
             zRole="status"
             zIcon="lucideInfo"
             class="bg-amber-50 border-amber-300/70 text-amber-950 rounded-xl"
-            zDescription="Sem sessões vinculadas a pacientes neste mês. Sincronize a agenda e vincule os pacientes para cobrar."
+            [zDescription]="
+              summary().hasSessions
+                ? 'Sem sessões vinculadas a pacientes neste mês. Vincule as sessões em Atendimentos para cobrar.'
+                : 'Nenhuma sessão deste mês foi lida do Google Agenda. Toque em ↻ no topo para atualizar a agenda.'
+            "
           />
         }
 

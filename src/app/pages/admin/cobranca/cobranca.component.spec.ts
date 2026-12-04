@@ -58,6 +58,7 @@ const normalize = (text: string) => text.replace(/\s+/g, ' ').trim();
 
 describe('CobrancaComponent', () => {
   let chargesSignal = signal<ReadonlyMap<string, Date>>(new Map());
+  let sessionsSignal = signal<Session[]>([]);
   let patientsSignal = signal<Patient[]>([]);
   let markCharged: ReturnType<typeof vi.fn<(patientId: string, month: string, amount: number) => Promise<void>>>;
 
@@ -68,7 +69,7 @@ describe('CobrancaComponent', () => {
       chargesSignal.update(current => new Map(current).set(patientId, new Date()));
     });
 
-    const sessions = signal(scenarioSessions());
+    sessionsSignal = signal(scenarioSessions());
     TestBed.configureTestingModule({
       imports: [CobrancaComponent],
       providers: [
@@ -77,7 +78,7 @@ describe('CobrancaComponent', () => {
           provide: SessionsService,
           useValue: {
             watchAll: (): AllSessionsWatch => ({
-              sessions: sessions.asReadonly(),
+              sessions: sessionsSignal.asReadonly(),
               loaded: signal(true).asReadonly(),
               error: signal<string | null>(null).asReadonly(),
             }),
@@ -241,6 +242,25 @@ describe('CobrancaComponent', () => {
 
     expect(textOf(fixture)).toContain('Ana Paula');
     expect(textOf(fixture)).toContain('Corrija em Pacientes');
+  });
+
+  it('mês sem nenhuma sessão lida pede para atualizar a agenda, não para vincular', () => {
+    sessionsSignal.set([]);
+
+    const fixture = open();
+
+    expect(textOf(fixture)).toContain('Nenhuma sessão deste mês foi lida do Google Agenda');
+    expect(textOf(fixture)).not.toContain('Vincule as sessões em Atendimentos');
+  });
+
+  it('sessão sem paciente no mês manda vincular em Atendimentos', () => {
+    sessionsSignal.set([
+      session({ id: 'sem-paciente', patientId: null, startsAt: new Date('2026-11-10T13:00:00.000Z') }),
+    ]);
+
+    const fixture = open();
+
+    expect(textOf(fixture)).toContain('Vincule as sessões em Atendimentos para cobrar');
   });
 
   it('em modo embedded oculta cabeçalho próprio e acompanha o mês passado via input', () => {

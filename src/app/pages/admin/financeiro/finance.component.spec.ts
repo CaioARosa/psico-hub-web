@@ -333,7 +333,7 @@ describe('FinanceComponent', () => {
     const fixture = openMonth('2026-11');
 
     expect(textOf(fixture)).toContain(
-      '1 sessão sem paciente neste mês. Vincule-a na tela Sessões para entrar no cálculo.',
+      '1 sessão sem paciente neste mês. Vincule-a em Atendimentos para entrar no cálculo.',
     );
     expect(cardValue(fixture, 'A receber')).toBe(money(75000));
   });
@@ -355,7 +355,7 @@ describe('FinanceComponent', () => {
     const fixture = openMonth('2026-11');
 
     expect(textOf(fixture)).toContain(
-      '2 sessões sem paciente neste mês. Vincule-as na tela Sessões para entrarem no cálculo.',
+      '2 sessões sem paciente neste mês. Vincule-as em Atendimentos para entrarem no cálculo.',
     );
   });
 
